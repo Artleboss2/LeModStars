@@ -169,11 +169,15 @@ Status starts as `planned`; move to `ready` only when wired and tested.
 - [x] `openMenu` / `closeMenu` / `runtimeStatus` RPC methods
 - [ ] On-device visual test pass (needs iOS device)
 
-### v0.3 — first gameplay hooks
-- [ ] Runtime helpers: main-thread dispatch, pointer cache, throttled ticker
-- [ ] Player/entity resolver (version offsets in one block)
-- [ ] Health bars + outlines
-- [ ] Aim assist + FOV
+### v0.3 — first gameplay hooks (in progress)
+- [x] Runtime helpers: `HookManager` (lazy attach/detach), `Ticker` (throttled), `FeatureKernel`
+- [x] Target selection math: alive/team/FOV filter, priority nearest / lowest HP / smallest angle
+- [x] Aim smoothing / max turn rate, no overshoot
+- [x] Linear target prediction with lead clamp
+- [x] Host-side tests for all runtime helpers (27 checks)
+- [ ] Player/entity resolver (version offsets in one block) — needs device dumps
+- [ ] Health bars + outlines render hooks — needs iOS device test
+- [ ] Aim assist + FOV wired to game input callback
 
 ### v0.4 — automation + visuals
 - [ ] Auto play again / auto ready

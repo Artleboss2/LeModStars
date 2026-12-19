@@ -21,18 +21,18 @@ node mod\test\agent.test.js
 The gadget config expects the agent beside the gadget binary. No network,
 login, or payment checks exist in `agent.js`.
 
-## Current status (v0.2)
+## Current status (v0.3 core)
 
-- v0.1 foundation: feature catalogue, local JSON config, RPC settings API
-- v0.2 UI:
-  - floating UIKit panel (draggable header, close button, scrollable list)
-  - bool switches + sliders wired to live config
-  - menu opacity slider, show/hide button
-  - FPS counter via `CADisplayLink` (0.5 s `NSTimer` fallback)
-  - session timer
-  - `init`, `listFeatures`, `getState`, `setEnabled`, `setValue`, `save`,
-    `reload`, `reset`, `openMenu`, `closeMenu`, `unload`, `runtimeStatus`,
-    `uptimeMs`
-- All UIKit work is scheduled on the main queue via `ObjC.schedule`; when
-  `ObjC` is absent (host tests) the runtime degrades without throwing.
-- Next: v0.3 gameplay hooks (outlines/health bars, aim assist + FOV).
+- v0.1/v0.2: catalogue, local config, RPC API, floating UIKit menu, FPS, timer
+- v0.3 core (`mod/core.js`, independent of UI):
+  - `HookManager` — lazy native hook attach/detach + `detachAll`
+  - `Ticker` — throttled feature tick with explicit stop/cleanup
+  - `FeatureKernel` — binds config enable/disable handlers to feature impls
+  - Target selection: alive/team/FOV filter, priority nearest / lowest HP /
+    smallest angle (distance tie-break)
+  - Aim smoothing with max turn rate and no overshoot
+  - Linear prediction with clamped lead distance
+- Tests: `node mod\test\core.test.js` (27 checks, mock Interceptor) and
+  `node mod\test\agent.test.js` (22 checks) both pass
+- Still pending for a playable IPA: actual game offsets, entity resolver,
+  render/input hooks — requires on-device instrumentation; not shipped yet

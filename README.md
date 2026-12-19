@@ -20,4 +20,7 @@ node mod/test/agent.test.js
 - **v0.1** — foundation: catalogue, local config, RPC API
 - **v0.2** — floating UIKit menu, switches/sliders, FPS counter, session timer,
   load/unload/reload cleanup
-- **v0.3+** — gameplay hooks (outlines, health bars, aim assist) planned
+- **v0.3+** in progress — runtime core (`mod/core.js`): hook manager, throttled
+  ticker, feature kernel, target priority/FOV, aim smoothing, prediction
+  (host-tested; game-specific hooks need on-device offsets). Outlines/health
+  bars/aim-assist wiring to actual game functions remain pending.
