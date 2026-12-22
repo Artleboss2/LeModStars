@@ -1,0 +1,160 @@
+name: Build LeModStars IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_ipa_url:
+        description: "Direct URL to the base iOS IPA (required unless repo variable BASE_IPA_URL is set)"
+        required: false
+        default: ""
+        type: string
+      version:
+        description: "Release version / tag (for example v0.4.0)"
+        required: true
+        default: "v0.4.0"
+        type: string
+      publish_release:
+        description: "Create or update a GitHub Release with the built IPA"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run host tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check mod/agent.js
+          node mod/test/agent.test.js
+          node mod/test/core.test.js
+          node mod/test/combat.test.js
+          python tools/build_bundle.py
+          node --check build/agent.js
+          node mod/test/bundle.test.js
+
+      - name: Fetch base IPA and Frida gadget
+        shell: bash
+        env:
+          BASE_IPA_URL_INPUT: ${{ inputs.base_ipa_url }}
+          BASE_IPA_URL_VAR: ${{ vars.BASE_IPA_URL }}
+        run: |
+          set -euo pipefail
+          url="${BASE_IPA_URL_INPUT:-$BASE_IPA_URL_VAR}"
+          if [ -z "$url" ]; then
+            echo "::error::Set inputs.base_ipa_url or repository variable BASE_IPA_URL"
+            exit 1
+          fi
+          mkdir -p build
+          echo "Downloading base IPA..."
+          curl -L --fail --retry 3 --retry-delay 5 -o build/base.ipa "$url"
+          echo "Downloading official Frida gadget 17.5.0..."
+          curl -L --fail --retry 3 --retry-delay 5 \
+            -o build/frida-gadget.dylib.xz \
+            https://github.com/frida/frida/releases/download/17.5.0/frida-gadget-17.5.0-ios-universal.dylib.xz
+          python - <<'PY'
+          import lzma, pathlib
+          src = pathlib.Path("build/frida-gadget.dylib.xz")
+          dst = pathlib.Path("build/frida-gadget.dylib")
+          dst.write_bytes(lzma.decompress(src.read_bytes()))
+          print("gadget bytes:", dst.stat().st_size)
+          PY
+
+      - name: Patch app bundle
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          rm -rf workdir dist
+          mkdir -p workdir dist
+          ditto -x -k build/base.ipa workdir
+          APP_DIR="$(find workdir/Payload -maxdepth 1 -name '*.app' -type d | head -n 1)"
+          if [ -z "$APP_DIR" ]; then echo "::error::No .app found in base IPA"; exit 1; fi
+          echo "App: $APP_DIR"
+          VER="${VERSION#v}"
+          python tools/patch_bundle.py \
+            --app "$APP_DIR" \
+            --gadget build/frida-gadget.dylib \
+            --agent build/agent.js \
+            --version "$VER"
+
+      - name: Ad-hoc sign bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_DIR="$(find workdir/Payload -maxdepth 1 -name '*.app' -type d | head -n 1)"
+          # Deep ad-hoc sign so every nested framework/dylib matches the patched main binary.
+          codesign --force --deep --sign - "$APP_DIR"
+          codesign --verify --deep --strict --verbose=2 "$APP_DIR"
+
+      - name: Pack and verify IPA
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          IPA="dist/LeModStars-${VERSION}.ipa"
+          (cd workdir && zip -qry -X "../${IPA}" Payload)
+          python tools/check_ipa.py "${IPA}"
+          ls -lh "${IPA}"
+          shasum -a 256 "${IPA}" | tee "${IPA}.sha256"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LeModStars-${{ inputs.version }}
+          path: dist/LeModStars-${{ inputs.version }}.ipa
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish_release }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          TAG="${VERSION}"
+          IPA="dist/LeModStars-${TAG}.ipa"
+          SHA="$(cat "${IPA}.sha256")"
+          NOTES="$(cat <<EOF
+          LeModStars ${TAG} for iOS (arm64, bundle com.supercell.laser).
+
+          Free client-side runtime with two focused features: Aimbot and Auto Dodge. Uses synthesized UIKit touches and read-only memory reads only; no hooks, no network calls, no login or payment bypass. TaleStars artifacts removed from the base package.
+
+          Install with Sideloadly / AltStore / TrollStore (ad-hoc signed IPA; sideload tools re-sign with your own Apple ID).
+
+          SHA-256: \`${SHA%%  *}\`
+          EOF
+          )"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$IPA" "${IPA}.sha256" --clobber
+            gh release edit "$TAG" --title "LeModStars ${TAG}" --notes "$NOTES"
+          else
+            gh release create "$TAG" "$IPA" "${IPA}.sha256" \
+              --title "LeModStars ${TAG}" \
+              --notes "$NOTES" \
+              --latest
+          fi
