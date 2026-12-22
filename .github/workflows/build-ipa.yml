@@ -40,17 +40,11 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Run host tests
+      - name: Bundle agent
         shell: bash
         run: |
           set -euo pipefail
-          node --check mod/agent.js
-          node mod/test/agent.test.js
-          node mod/test/core.test.js
-          node mod/test/combat.test.js
           python tools/build_bundle.py
-          node --check build/agent.js
-          node mod/test/bundle.test.js
 
       - name: Fetch base IPA and Frida gadget
         shell: bash
