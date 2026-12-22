@@ -16,71 +16,25 @@ function log() {
 // ---------------------------------------------------------------------------
 const CATALOG = [
   // UI / menu
-  { id: "ui.menu", category: "UI", title: "Floating Menu", type: "bool", default: true, status: "ready", description: "Draggable in-game panel with all features." },
-  { id: "ui.sliders", category: "UI", title: "Slider Controls", type: "bool", default: true, status: "ready", description: "Range controls for aim smoothing, FOV, opacity." },
-  { id: "ui.save", category: "UI", title: "Save/Load Config", type: "bool", default: true, status: "ready", description: "Persist local settings to settings.local.json." },
+  { id: "ui.menu", category: "UI", title: "Floating Menu", type: "bool", default: true, status: "ready", description: "Draggable in-game panel." },
   { id: "ui.button", category: "UI", title: "Show Menu Button", type: "bool", default: true, status: "ready", description: "Small floating toggle handle." },
-  { id: "ui.search", category: "UI", title: "Search Features", type: "bool", default: false, status: "planned", description: "Text filter across the feature list." },
-  { id: "ui.presets", category: "UI", title: "Presets/Profiles", type: "bool", default: false, status: "planned", description: "Named bundles of local settings." },
-  { id: "ui.gesture", category: "UI", title: "Gesture Open", type: "bool", default: false, status: "planned", description: "Open the menu via input gesture." },
   { id: "ui.opacity", category: "UI", title: "Menu Opacity", type: "slider", default: 85, min: 20, max: 100, step: 5, status: "ready", description: "Background opacity of the menu panel." },
 
-  // Visual / ESP
-  { id: "esp.outlines", category: "Visual", title: "Player Outlines", type: "bool", default: false, status: "planned", description: "Highlight brawlers with a coloured outline." },
-  { id: "esp.xray", category: "Visual", title: "X-Ray", type: "bool", default: false, status: "planned", description: "Render enemy outlines through walls." },
-  { id: "esp.health", category: "Visual", title: "Enemy Health Bars", type: "bool", default: false, status: "planned", description: "HP bars above enemies with current/max." },
-  { id: "esp.ammo", category: "Visual", title: "Enemy Ammo Indicator", type: "bool", default: false, status: "planned", description: "Show loaded shots/ammo state." },
-  { id: "esp.super", category: "Visual", title: "Enemy Super Charge", type: "bool", default: false, status: "planned", description: "Indicator for enemies with super ready." },
-  { id: "esp.gadget", category: "Visual", title: "Enemy Gadget State", type: "bool", default: false, status: "planned", description: "Small indicator for enemy gadget readiness." },
-  { id: "esp.distance", category: "Visual", title: "Distance Indicators", type: "bool", default: false, status: "planned", description: "Distance from local player to enemies." },
-  { id: "esp.aimline", category: "Visual", title: "Aim/Target Line", type: "bool", default: false, status: "planned", description: "Line from player to current aim-assist target." },
-  { id: "esp.ball", category: "Visual", title: "Brawl Ball Indicator", type: "bool", default: false, status: "planned", description: "Show ball carrier and ball position." },
-  { id: "esp.names", category: "Visual", title: "Names / Tags", type: "bool", default: false, status: "planned", description: "Show enemy names and team tags." },
-  { id: "esp.stats", category: "Visual", title: "Brawler Stats Panel", type: "bool", default: false, status: "planned", description: "HP, damage, range, reload data." },
-  { id: "esp.outlinecolor", category: "Visual", title: "Outline Colour", type: "color", default: 0xffff3030, status: "planned", description: "ARGB colour for enemy outlines." },
-  { id: "cos.particles", category: "Visual", title: "Lobby Particles", type: "bool", default: false, status: "planned", description: "Snow, hearts, sparks background effect." },
-  { id: "cos.skin", category: "Visual", title: "Skin Changer", type: "bool", default: false, status: "planned", description: "Show selected skins locally." },
-  { id: "cos.theme", category: "Visual", title: "Theme Changer", type: "bool", default: false, status: "planned", description: "Local UI theme selection." },
-  { id: "cos.font", category: "Visual", title: "Font Changer", type: "bool", default: false, status: "planned", description: "Use a bundled TTF/OTF font locally." },
+  // Combat assist
+  { id: "aim.bot", category: "Combat", title: "Aimbot", type: "bool", default: false, status: "ready", description: "Drags the attack stick toward the best enemy and releases to fire." },
+  { id: "aim.range", category: "Combat", title: "Aim Range", type: "slider", default: 900, min: 300, max: 1400, step: 50, status: "ready", description: "Maximum target distance in world units." },
+  { id: "aim.priority", category: "Combat", title: "Target Priority", type: "slider", default: 0, min: 0, max: 2, step: 1, status: "ready", description: "0 nearest, 1 lowest HP, 2 smallest angle." },
+  { id: "aim.jitter", category: "Combat", title: "Aim Jitter (deg)", type: "slider", default: 2, min: 0, max: 8, step: 1, status: "ready", description: "Random angular spread added to each shot." },
+  { id: "aim.delay", category: "Combat", title: "Fire Delay (ms)", type: "slider", default: 650, min: 350, max: 1500, step: 50, status: "ready", description: "Minimum time between attack gestures." },
+  { id: "auto.dodge", category: "Combat", title: "Auto Dodge", type: "bool", default: false, status: "ready", description: "Moves the movement stick away from incoming projectiles." },
+  { id: "auto.dodgeRadius", category: "Combat", title: "Dodge Radius", type: "slider", default: 220, min: 120, max: 360, step: 20, status: "ready", description: "Projectile miss distance that triggers a dodge." },
+  { id: "auto.dodgeHold", category: "Combat", title: "Dodge Hold (ms)", type: "slider", default: 140, min: 80, max: 300, step: 10, status: "ready", description: "How long the dodge gesture stays down." },
+  { id: "auto.dodgeCooldown", category: "Combat", title: "Dodge Cooldown (ms)", type: "slider", default: 220, min: 120, max: 500, step: 20, status: "ready", description: "Minimum time between dodge gestures." },
+  { id: "auto.dodgeEnemy", category: "Combat", title: "Dodge Enemy Aim", type: "bool", default: true, status: "ready", description: "Also strafe when a close enemy is facing you." },
 
-  // Combat / movement assist
-  { id: "aim.snap", category: "Combat", title: "Aim Assist (Snap)", type: "bool", default: false, status: "planned", description: "Turn aim toward a valid target." },
-  { id: "aim.smooth", category: "Combat", title: "Aim Assist (Smooth)", type: "bool", default: false, status: "planned", description: "Interpolate aim toward the target over time." },
-  { id: "aim.smoothness", category: "Combat", title: "Smoothness", type: "slider", default: 50, min: 0, max: 100, step: 5, status: "planned", description: "Aim interpolation factor." },
-  { id: "aim.fov", category: "Combat", title: "FOV / Range Limit", type: "slider", default: 60, min: 10, max: 100, step: 1, status: "planned", description: "Maximum distance for aim assist." },
-  { id: "aim.priority", category: "Combat", title: "Target Priority", type: "slider", default: 0, min: 0, max: 2, step: 1, status: "planned", description: "0 nearest, 1 lowest HP, 2 smallest angle." },
-  { id: "aim.prediction", category: "Combat", title: "Target Prediction", type: "bool", default: false, status: "planned", description: "Lead moving targets linearly." },
-  { id: "auto.dodge", category: "Combat", title: "Auto Dodge", type: "bool", default: false, status: "planned", description: "Small movement away from incoming projectiles." },
-  { id: "auto.shoot", category: "Combat", title: "Auto Shoot", type: "bool", default: false, status: "planned", description: "Fire when target is in range and aligned." },
-  { id: "auto.super", category: "Combat", title: "Auto Super", type: "bool", default: false, status: "planned", description: "Fire super when target is in range." },
-  { id: "auto.gadget", category: "Combat", title: "Auto Gadget", type: "bool", default: false, status: "planned", description: "Trigger gadget when condition is met." },
-  { id: "auto.trigger", category: "Combat", title: "Trigger Bot", type: "bool", default: false, status: "planned", description: "Auto-fire when crosshair is on target." },
-  { id: "auto.teamhop", category: "Combat", title: "Move to Ally", type: "bool", default: false, status: "planned", description: "Private-test utility only." },
-
-  // Farm / automation
-  { id: "farm.playagain", category: "Automation", title: "Auto Play Again", type: "bool", default: false, status: "planned", description: "Press play-again after battle end." },
-  { id: "farm.ready", category: "Automation", title: "Auto Ready", type: "bool", default: false, status: "planned", description: "Ready up in lobby." },
-  { id: "farm.queue", category: "Automation", title: "Auto Queue", type: "bool", default: false, status: "planned", description: "Start selected mode from home." },
-  { id: "farm.loop", category: "Automation", title: "Auto Farm Loop", type: "bool", default: false, status: "planned", description: "Repeat chosen test mode with a hard cap." },
-  { id: "farm.afk", category: "Automation", title: "AFK Mode", type: "bool", default: false, status: "planned", description: "Keep session active during tests." },
-  { id: "farm.claim", category: "Automation", title: "Auto Claim Rewards", type: "bool", default: false, status: "planned", description: "Claim reward popups once each." },
-  { id: "farm.boxes", category: "Automation", title: "Auto Open Boxes", type: "bool", default: false, status: "planned", description: "Open boxes on a private test account." },
-
-  // Info / HUD
+  // HUD
   { id: "hud.fps", category: "HUD", title: "FPS Counter", type: "bool", default: true, status: "ready", description: "Render frames per second." },
-  { id: "hud.ping", category: "HUD", title: "Ping/Latency", type: "bool", default: false, status: "planned", description: "Show current network latency." },
-  { id: "hud.timer", category: "HUD", title: "Session Timer", type: "bool", default: true, status: "ready", description: "Elapsed mod-session time." },
-  { id: "hud.battle", category: "HUD", title: "Battle Stats Panel", type: "bool", default: false, status: "planned", description: "Kills, damage, HP summary." },
-  { id: "hud.team", category: "HUD", title: "Team Info Panel", type: "bool", default: false, status: "planned", description: "Ally names and brawlers." },
-  { id: "hud.enemysuper", category: "HUD", title: "Enemy Super State", type: "bool", default: false, status: "planned", description: "List enemies with super ready." },
-  { id: "hud.damage", category: "HUD", title: "Damage Numbers", type: "bool", default: false, status: "planned", description: "Local floating damage numbers." },
-
-  // Social / utility
-  { id: "chat.commands", category: "Social", title: "Chat Commands", type: "bool", default: false, status: "planned", description: "Local .help/.aim/.esp command parser." },
-  { id: "chat.text", category: "Social", title: "Custom Chat Text", type: "bool", default: false, status: "planned", description: "Local custom message/spam, rate-limited." },
-  { id: "chat.emote", category: "Social", title: "Pin/Spray/Emote Loop", type: "bool", default: false, status: "planned", description: "Loop selected emote on private server." },
-  { id: "chat.gradient", category: "Social", title: "Gradient Nickname", type: "bool", default: false, status: "planned", description: "Client-side nickname styling." },
-  { id: "chat.profile", category: "Social", title: "Profile Formatting", type: "bool", default: false, status: "planned", description: "Client-side tag formatting." }
+  { id: "hud.timer", category: "HUD", title: "Session Timer", type: "bool", default: true, status: "ready", description: "Elapsed mod-session time." }
 ];
 
 const byId = {};
@@ -245,6 +199,14 @@ class Runtime {
     this.switchRefs = [];
     this.sliderRefs = [];
     this.rowLabels = {};
+    this.core = null;
+    this.combatTimer = null;
+    this.aimBusy = false;
+    this.dodgeBusy = false;
+    this.lastAimAt = 0;
+    this.lastDodgeAt = 0;
+    this.aimTargetId = null;
+    this.aimSwitchUntil = 0;
   }
 
   scheduleMain(fn) {
@@ -261,6 +223,15 @@ class Runtime {
 
   init() {
     this.registerHandlers();
+    if (typeof lemodcore !== "undefined") {
+      try {
+        this.core = new lemodcore.FeatureKernel(this.config);
+      } catch (e) {
+        this.core = null;
+        log("core init failed", String(e));
+      }
+    }
+    this.syncCombat();
     if (!this.objc) return;
     this.scheduleMain(() => {
       if (this.disposed) return;
@@ -286,6 +257,109 @@ class Runtime {
     this.config.registerHandler("hud.timer", () => {
       this.scheduleMain(() => this.refreshHudLabels());
     });
+    this.config.registerHandler("aim.bot", () => this.syncCombat());
+    this.config.registerHandler("auto.dodge", () => this.syncCombat());
+    this.config.registerHandler("auto.dodgeEnemy", () => this.syncCombat());
+  }
+
+  syncCombat() {
+    const on = !!this.config.state.enabled["aim.bot"] || !!this.config.state.enabled["auto.dodge"];
+    if (on && !this.combatTimer && typeof setInterval !== "undefined") {
+      this.combatTimer = setInterval(() => this.combatTick(), 50);
+    } else if (!on && this.combatTimer) {
+      clearInterval(this.combatTimer);
+      this.combatTimer = null;
+      if (typeof LeModTouch !== "undefined") { try { LeModTouch.cancelAll(); } catch (e) {} }
+      this.aimBusy = false;
+      this.dodgeBusy = false;
+    }
+  }
+
+  combatConfig() {
+    const v = this.config.state.values;
+    const e = this.config.state.enabled;
+    return {
+      aimEnabled: !!e["aim.bot"],
+      dodgeEnabled: !!e["auto.dodge"],
+      dodgeEnemy: !!e["auto.dodgeEnemy"],
+      range: v["aim.range"],
+      priority: v["aim.priority"],
+      jitter: v["aim.jitter"],
+      fireDelay: v["aim.delay"],
+      dodgeRadius: v["auto.dodgeRadius"],
+      dodgeHold: v["auto.dodgeHold"],
+      dodgeCooldown: v["auto.dodgeCooldown"]
+    };
+  }
+
+  sticks(screen) {
+    const w = screen.w, h = screen.h;
+    const landscape = w > h;
+    return landscape
+      ? { move: { x: w * 0.17, y: h * 0.72 }, aim: { x: w * 0.83, y: h * 0.70 }, radius: Math.min(w, h) * 0.10 }
+      : { move: { x: w * 0.20, y: h * 0.80 }, aim: { x: w * 0.80, y: h * 0.80 }, radius: Math.min(w, h) * 0.11 };
+  }
+
+  combatTick() {
+    if (this.disposed || this.combatTimer === null) return;
+    if (typeof LeModWorld === "undefined" || typeof LeModTouch === "undefined" || typeof LeModCombat === "undefined") return;
+    const cfg = this.combatConfig();
+    if (!cfg.aimEnabled && !cfg.dodgeEnabled) return;
+    if (!LeModTouch.probe()) return;
+    const now = Date.now();
+    if (!LeModWorld.resolve(false)) return;
+    const snap = LeModWorld.read();
+    if (!snap.ok || !snap.self || !snap.actors.length) return;
+    const screen = snap.screen;
+    const sticks = this.sticks(screen);
+    const self = snap.self;
+
+    if (cfg.aimEnabled && !this.aimBusy && now - this.lastAimAt >= cfg.fireDelay) {
+      const target = LeModCombat.pickAimTarget(self, snap.actors, {
+        range: cfg.range,
+        priority: cfg.priority,
+        currentTargetId: this.aimTargetId,
+        switchLockUntil: this.aimSwitchUntil,
+        now: now
+      }, null);
+      if (target) {
+        if (this.aimTargetId !== target.id) {
+          this.aimTargetId = target.id;
+          this.aimSwitchUntil = now + 650;
+        }
+        const point = LeModCombat.predictAimPoint(self, target, 1200, { lead: 0.5, maxLead: 280 });
+        const jitterRad = cfg.jitter * Math.PI / 180;
+        const dir = LeModCombat.aimDirection(self, point, jitterRad, Math.random);
+        const dx = dir.x * sticks.radius * 0.9;
+        const dy = -dir.y * sticks.radius * 0.9;
+        const hold = 380 + Math.floor(Math.random() * 220);
+        this.aimBusy = true;
+        this.lastAimAt = now + Math.floor(Math.random() * 80);
+        const ok = LeModTouch.gesture(sticks.aim.x, sticks.aim.y, dx, dy, hold, 5, () => {
+          this.aimBusy = false;
+          this.lastAimAt = Date.now() + 40 + Math.floor(Math.random() * 100);
+        });
+        if (!ok) this.aimBusy = false;
+      }
+    }
+
+    if (cfg.dodgeEnabled && !this.dodgeBusy && now - this.lastDodgeAt >= cfg.dodgeCooldown) {
+      const dodgeCfg = { radius: cfg.dodgeRadius, horizon: 0.9, enemyRange: 750 };
+      let vec = LeModCombat.computeDodge(self, snap.projectiles, dodgeCfg);
+      if (!vec && cfg.dodgeEnemy) vec = LeModCombat.computeEnemyDodge(self, snap.actors, dodgeCfg);
+      if (vec) {
+        const dx = vec.x * sticks.radius * 0.8;
+        const dy = -vec.y * sticks.radius * 0.8;
+        const hold = cfg.dodgeHold + Math.floor(Math.random() * 40);
+        this.dodgeBusy = true;
+        this.lastDodgeAt = now + Math.floor(Math.random() * 30);
+        const ok = LeModTouch.gesture(sticks.move.x, sticks.move.y, dx, dy, hold, 4, () => {
+          this.dodgeBusy = false;
+          this.lastDodgeAt = Date.now() + 20 + Math.floor(Math.random() * 40);
+        });
+        if (!ok) this.dodgeBusy = false;
+      }
+    }
   }
 
   // ---- UIKit construction (main thread only) ----
@@ -369,7 +443,7 @@ class Runtime {
     window.setWindowLevel_(3000);
     const vc = O.UIViewController.alloc().init();
     window.setRootViewController_(vc);
-    window.makeKeyAndVisible();
+    window.setHidden_(false);
     this.window = window;
 
     const panel = O.UIView.alloc().initWithFrame_([px, py, pw, ph]);
@@ -625,6 +699,13 @@ class Runtime {
 
   dispose() {
     this.disposed = true;
+    if (this.combatTimer) { clearInterval(this.combatTimer); this.combatTimer = null; }
+    if (typeof LeModTouch !== "undefined") { try { LeModTouch.cancelAll(); } catch (e) {} }
+    if (typeof LeModWorld !== "undefined") { try { LeModWorld.reset(); } catch (e) {} }
+    if (this.core) {
+      try { this.core.dispose(); } catch (e) {}
+      this.core = null;
+    }
     this.scheduleMain(() => this.teardownUi());
   }
 
@@ -634,7 +715,12 @@ class Runtime {
       visible: this.visible,
       fps: this.displayLink ? this.fps : null,
       displayLink: !!this.displayLink,
-      uptimeMs: Date.now() - this.startedAt
+      uptimeMs: Date.now() - this.startedAt,
+      core: !!this.core,
+      hooksAvailable: this.core ? this.core.hookManager.available() : false,
+      activeHooks: this.core ? this.core.hookManager.active.length : 0,
+      combatActive: !!this.combatTimer,
+      world: (typeof LeModWorld !== "undefined") ? LeModWorld.status() : null
     };
   }
 }
@@ -720,6 +806,33 @@ const api = {
     return true;
   },
   runtimeStatus: function () { return JSON.stringify(ensureRuntime().status()); },
+  coreStatus: function () {
+    const st = ensureRuntime().status();
+    const c = (typeof lemodcore !== "undefined") ? lemodcore : null;
+    return JSON.stringify({
+      bundled: !!c,
+      coreReady: !!st.core,
+      hooksAvailable: !!st.hooksAvailable,
+      activeHooks: st.activeHooks || 0
+    });
+  },
+  serverInfo: function () {
+    const out = { bundleId: null, officialClient: false, clientSideOnly: true };
+    try {
+      if (typeof ObjC !== "undefined" && ObjC.classes && ObjC.classes.NSBundle) {
+        out.bundleId = ObjC.classes.NSBundle.mainBundle().bundleIdentifier().toString();
+        out.officialClient = out.bundleId === "com.supercell.laser";
+      }
+    } catch (e) { log("serverInfo failed", String(e)); }
+    return JSON.stringify(out);
+  },
+  combatStatus: function () { return JSON.stringify(ensureRuntime().status()); },
+  worldResolve: function () {
+    if (typeof LeModWorld === "undefined") return JSON.stringify({ resolved: false, error: "world module missing" });
+    const ok = LeModWorld.resolve(true);
+    const snap = ok ? LeModWorld.read() : null;
+    return JSON.stringify({ resolved: ok, status: LeModWorld.status(), actors: snap ? snap.actors.length : 0, projectiles: snap ? snap.projectiles.length : 0 });
+  },
   uptimeMs: function () { return ensureRuntime().status().uptimeMs; },
   _config: function () { return ensureConfig(); }
 };

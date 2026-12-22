@@ -1,38 +1,46 @@
 # Free mod — local build
 
-Independent, local-only Frida agent for private-server testing.
-See `../roadmap.md` for the full feature plan.
+Independent, local-only Frida agent for Brawl Stars iOS (`com.supercell.laser`).
 
 ## Files
 
-- `agent.js` — single-file Frida agent (no bundler required)
+- `touch.js` — synthesized UITouch gestures through the UIKit responder chain
+- `combat.js` — target selection, lead prediction, jitter, projectile threat/dodge math
+- `world.js` — read-only runtime resolver (actors, teams, HP, projectiles)
+- `core.js` — game-agnostic runtime core
+- `agent.js` — menu, config, HUD, RPC API, combat ticker
 - `gadget.config` — Frida gadget script interaction config
-- `test/agent.test.js` — host-side tests with mocked Frida runtime
+- `test/*.test.js` — host-side tests
 
-## Run tests on this machine
+## Run tests
 
 ```powershell
 node --check mod\agent.js
+node --check mod\touch.js
+node --check mod\combat.js
+node --check mod\world.js
 node mod\test\agent.test.js
+node mod\test\core.test.js
+node mod\test\combat.test.js
+python tools\build_bundle.py
+node --check build\agent.js
+node mod\test\bundle.test.js
 ```
 
-## On-device load
+## Runtime design
 
-The gadget config expects the agent beside the gadget binary. No network,
-login, or payment checks exist in `agent.js`.
-
-## Current status (v0.3 core)
-
-- v0.1/v0.2: catalogue, local config, RPC API, floating UIKit menu, FPS, timer
-- v0.3 core (`mod/core.js`, independent of UI):
-  - `HookManager` — lazy native hook attach/detach + `detachAll`
-  - `Ticker` — throttled feature tick with explicit stop/cleanup
-  - `FeatureKernel` — binds config enable/disable handlers to feature impls
-  - Target selection: alive/team/FOV filter, priority nearest / lowest HP /
-    smallest angle (distance tie-break)
-  - Aim smoothing with max turn rate and no overshoot
-  - Linear prediction with clamped lead distance
-- Tests: `node mod\test\core.test.js` (27 checks, mock Interceptor) and
-  `node mod\test\agent.test.js` (22 checks) both pass
-- Still pending for a playable IPA: actual game offsets, entity resolver,
-  render/input hooks — requires on-device instrumentation; not shipped yet
+- `agent.js` polls `world.js` every 50 ms only while aimbot or auto dodge is on.
+- First poll resolves the actor table by scanning readable-writable memory for
+  structs with in-map position float pairs; no hooks and no writes.
+- Teams are detected from a low byte with a 2-way split; own team is team 0.
+- Fast movers in the object table are treated as projectiles; the resolver
+  tracks their velocities frame to frame.
+- Aimbot drags the attack stick from its rest point toward the target, holds a
+  randomized time (380–600 ms), and releases to fire. Fire cadence is 650 ms
+  default with ± jitter.
+- Auto dodge flicks the movement stick perpendicular to incoming projectiles
+  (or away from a close enemy facing you), with randomized hold and cooldown.
+- Menu lives in a high-level UIWindow (level 2000) that is not made key, so the
+  game window remains the touch target for synthesized gestures.
+- `serverInfo` RPC confirms the bundle id; `combatStatus`, `worldResolve`, and
+  `coreStatus` expose diagnostics without network calls.
