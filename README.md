@@ -1,5 +1,15 @@
 # LeModStars
 
+```mermaid
+graph TD
+    A[Début : Problème détecté] --> B{Le serveur répond-il ?}
+    B -->|Oui| C[Vérifier les logs applicatifs]
+    B -->|Non| D[Redémarrer le serveur]
+    C --> E{Erreur trouvée ?}
+    E -->|Oui| F[Corriger le bug]
+    E -->|Non| G[Contacter l'équipe réseau]
+```
+
 Free, client-side Brawl Stars assistant built from scratch for iOS
 (`com.supercell.laser`, arm64). No TaleStars code, assets, payment bypass, or
 backend. Ships with two focused features:
